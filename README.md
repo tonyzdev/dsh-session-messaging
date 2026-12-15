@@ -38,7 +38,9 @@
 
 ## 安装
 
-**需要**：DeepSeek Harness `0.2.0+`（已在 macOS 版 `0.2.1-rc.5` 上实测）。插件本身不调用模型，不需要额外的 API key。
+**需要**：DeepSeek Harness `0.2.x`（从 `0.2.0-rc.1` 起）或 `0.3.x`（从 `0.3.0-rc.1` 起）。插件本身不调用模型，不需要额外的 API key。
+
+DSH 0.3 用户请注意：下方的插件 `v0.3.2` 安装示例仅适用于 DSH 0.2。请使用声明支持 DSH 0.3 的构建，并保持 Web 的可选 `tool-session-control` 关闭，避免重复注册 `session_send_message`。侧会话与子 agent 均不参与顶层会话通信。
 
 ### 方式一：发一句话让 DSH 自己安装（推荐）
 

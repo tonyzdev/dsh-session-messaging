@@ -38,7 +38,9 @@ A community plugin for [DeepSeek Harness](https://github.com/deepseek-ai/deepsee
 
 ## Installation
 
-**Requirements:** DeepSeek Harness `0.2.0+` (tested with `0.2.1-rc.5` on macOS). The plugin itself calls no model, so it needs no extra API key.
+**Requirements:** DeepSeek Harness `0.2.x` (from `0.2.0-rc.1`) or `0.3.x` (from `0.3.0-rc.1`). The plugin itself calls no model, so it needs no extra API key.
+
+For DSH 0.3, use a build declaring 0.3 support, not the plugin `v0.3.2` example below (DSH 0.2 only). Leave Web's optional `tool-session-control` disabled to avoid registering `session_send_message` twice. Side conversations and subagents do not participate in top-level messaging.
 
 ### Option 1: Paste one sentence to DSH (self-install)
 

@@ -258,6 +258,35 @@ test("reports a resolve failure as an undelivered message", async () => {
 	await assert.rejects(h.tools.get(SEND_TOOL).execute({ session_id: "session-x", message: "x" }, exec(sender)), /message not delivered: writer held/);
 });
 
+test("side conversations cannot call tools or receive a relay, even by explicit id", async () => {
+	const sender = makeAgent("sender");
+	const side = makeAgent("side", { origin: "side" });
+	const h = harness({ live: [sender, side], stored: [{ id: "cold", origin: "side", cwd: WORKSPACE }] });
+	apply(h.ctx, {});
+	assert.deepEqual(side.restrictions, [{ deny: TOOL_NAMES }]);
+	await assert.rejects(h.tools.get(LIST_TOOL).execute({}, exec(side)), /top-level/);
+	for (const id of ["side", "cold"]) {
+		await assert.rejects(h.tools.get(SEND_TOOL).execute({ session_id: id, message: "x" }, exec(sender)), /side session/);
+	}
+	assert.deepEqual(h.resumed, []);
+	assert.deepEqual(side.received, []);
+});
+
+test("rechecks the resolved target before sending or titling a new session", async () => {
+	const sender = makeAgent("sender");
+	const h = harness({ live: [sender], stored: [{ id: "cold", cwd: WORKSPACE }], workspaces: WORKSPACES });
+	apply(h.ctx, {});
+	const side = makeAgent("cold", { origin: "side" });
+	h.ctx.sessionController.resolveAgent = async () => ({ agent: side });
+	await assert.rejects(h.tools.get(SEND_TOOL).execute({ session_id: "cold", message: "x" }, exec(sender)), /top-level/);
+	const other = makeAgent("other");
+	h.ctx.sessionController.resolveAgent = async () => ({ agent: other });
+	await assert.rejects(h.tools.get(CREATE_TOOL).execute({ title: "Draft", message: "x" }, exec(sender)), /top-level/);
+	assert.equal(other.session.title, undefined);
+	assert.deepEqual(other.received, []);
+	assert.deepEqual(side.received, []);
+});
+
 test("lists messageable sessions in this workspace by default", async () => {
 	const caller = makeAgent("session-a");
 	const summaries = [
@@ -265,6 +294,7 @@ test("lists messageable sessions in this workspace by default", async () => {
 		{ sessionId: "session-run", updatedAt: 8, running: true, blank: false, cwd: WORKSPACE, projections: { values: { title: "Refactor auth" } } },
 		{ sessionId: "session-blank", updatedAt: 7, running: false, blank: true, cwd: WORKSPACE },
 		{ sessionId: "session-sub", updatedAt: 6, running: false, blank: false, cwd: WORKSPACE, origin: "subagent" },
+		{ sessionId: "session-side", updatedAt: 6, running: false, blank: false, cwd: WORKSPACE, origin: "side" },
 		{ sessionId: "session-arch", updatedAt: 5, running: false, blank: false, cwd: WORKSPACE },
 		{ sessionId: "session-far", updatedAt: 4, running: false, blank: false, cwd: "/elsewhere", projections: { values: { title: "Other repo" } } },
 		{ sessionId: "session-cold", updatedAt: 3, running: false, blank: false, cwd: WORKSPACE }
